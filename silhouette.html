@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MUSIC DNA — Silhouette Score Distribution</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080808;color:#fff;font-family:'Space Grotesk',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px}
+.container{width:100%;max-width:760px}
+.header{text-align:center;margin-bottom:48px}
+.title{font-size:2rem;font-weight:900;letter-spacing:3px;text-transform:uppercase;background:linear-gradient(90deg,#FF3CAC,#FFE500,#00FF87);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px}
+.subtitle{color:#555;font-size:.85rem;letter-spacing:2px;text-transform:uppercase}
+.global-score{display:inline-block;margin-top:16px;padding:8px 24px;border:1px solid #FFE500;color:#FFE500;font-weight:700;font-size:.85rem;letter-spacing:2px;border-radius:2px}
+.chart{display:flex;flex-direction:column;gap:20px}
+.row{display:flex;align-items:center;gap:16px}
+.label{width:200px;flex-shrink:0;display:flex;align-items:center;gap:10px}
+.emoji{font-size:1.3rem}
+.name{font-size:.8rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#ccc}
+.bar-wrap{flex:1;background:#111;border-radius:2px;height:36px;position:relative;overflow:visible}
+.bar{height:100%;border-radius:2px;position:relative;transition:width .6s ease;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;min-width:4px}
+.bar-val{font-size:.8rem;font-weight:700;color:#000;position:absolute;right:10px}
+.bar-val-out{font-size:.8rem;font-weight:700;position:absolute;left:calc(100% + 10px);white-space:nowrap}
+.avg-line{position:absolute;top:0;bottom:0;width:2px;background:#FFE500;opacity:.9;z-index:10}
+.avg-label{position:absolute;top:-22px;transform:translateX(-50%);font-size:.65rem;color:#FFE500;font-weight:700;letter-spacing:1px;white-space:nowrap}
+.divider{border:none;border-top:1px solid #1a1a1a;margin:8px 0}
+.footer{text-align:center;margin-top:48px;color:#333;font-size:.72rem;letter-spacing:2px;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="title">Silhouette Score Distribution</div>
+    <div class="subtitle">K-Means Clustering · 6 Listener Archetypes · 1,600 Profiles</div>
+    <div class="global-score">Global Avg: 0.4077</div>
+  </div>
+
+  <div class="chart" id="chart"></div>
+
+  <div class="footer">Higher score = better separated cluster &nbsp;·&nbsp; Range: −1 to +1</div>
+</div>
+
+<script>
+const clusters = [{"name": "CHAOS MODE", "emoji": "\ud83e\udd18", "color": "#FF3CAC", "avg": 0.4382}, {"name": "SOFT HOURS", "emoji": "\ud83d\ude22", "color": "#00B4FF", "avg": 0.403}, {"name": "PARTY ANIMAL", "emoji": "\ud83c\udf89", "color": "#FFE500", "avg": 0.3868}, {"name": "ROMANTICO", "emoji": "\ud83d\udc83", "color": "#FF6B00", "avg": 0.4217}, {"name": "MACHINE ROOM", "emoji": "\ud83c\udf9b\ufe0f", "color": "#9B5DE5", "avg": 0.424}, {"name": "DREAM STATE", "emoji": "\ud83d\ude34", "color": "#00FF87", "avg": 0.4001}];
+const globalAvg = 0.4077;
+const maxVal = 0.55; // fixed scale
+
+const chart = document.getElementById('chart');
+
+clusters.forEach(c => {
+  const pct = (c.avg / maxVal * 100).toFixed(2);
+  const avgPct = (globalAvg / maxVal * 100).toFixed(2);
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.innerHTML = `
+    <div class="label">
+      <span class="emoji">${c.emoji}</span>
+      <span class="name">${c.name}</span>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar" style="width:${pct}%;background:${c.color}">
+      </div>
+      <span class="bar-val-out" style="color:${c.color};left:calc(${pct}% + 10px)">${c.avg.toFixed(3)}</span>
+      <div class="avg-line" style="left:${avgPct}%">
+        <div class="avg-label">avg ${globalAvg}</div>
+      </div>
+    </div>
+  `;
+  chart.appendChild(row);
+  const hr = document.createElement('hr');
+  hr.className = 'divider';
+  chart.appendChild(hr);
+});
+</script>
+</body>
+</html>
